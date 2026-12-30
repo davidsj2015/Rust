@@ -1,0 +1,28 @@
+name: Compilar MiOS ISO
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar codigo del repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar herramientas de compilacion e ISO
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm gcc-multilib grub-pc-bin grub-common xorriso mtools
+
+      - name: Compilar kernel y empaquetar ISO
+        run: make clean && make
+
+      - name: Subir archivo ISO como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: mios-iso
+          path: mios.iso
